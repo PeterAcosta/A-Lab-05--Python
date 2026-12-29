@@ -22,5 +22,5 @@ db.sqlite3-*
 # Docker runtime files
 /data/
 /staticfiles/
-/vol-01-etc-nginx-certs/
+/docker/resources/01-nginx/include/certs/
 /vol-02-var-backups/

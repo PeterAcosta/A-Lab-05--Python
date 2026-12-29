@@ -3,6 +3,7 @@
 !pyproject.toml
 !uv.lock
 !docker/
+docker/resources/01-nginx/include/certs/
 !mysite/
 **/__pycache__/
 **/*.pyc

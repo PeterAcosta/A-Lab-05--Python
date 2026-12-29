@@ -1,13 +1,13 @@
 #!/bin/sh
 set -eu
 umask 077
+certs=${1:?Specify the local certificate directory}
 
 if [ ! -e .env ]; then
     secret=$(openssl rand -hex 48)
     sed "s/^DJANGO_SECRET_KEY=$/DJANGO_SECRET_KEY=$secret/" .env.example > .env
 fi
 
-certs=vol-01-etc-nginx-certs
 mkdir -p "$certs"
 if [ ! -e "$certs/localhost.key" ] && [ ! -e "$certs/localhost.crt" ] && [ ! -e "$certs/ca.crt" ]; then
     # Issue a local server certificate once. Never mount or keep the CA key.

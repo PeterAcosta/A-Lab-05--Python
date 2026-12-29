@@ -25,7 +25,6 @@ services:
       - "127.0.0.1:8443:443"
     volumes:
       - ./vol-x-01-nginx-conf.d:/etc/nginx/conf.d:ro
-      - ./vol-01-etc-nginx-certs:/etc/nginx/certs:ro
       - 02-vol-django-static:/var/www/01--crud/static:ro
     healthcheck:
       test: ["CMD", "curl", "-fsS", "--cacert", "/etc/nginx/certs/ca.crt", "-o", "/dev/null", "https://localhost/"]

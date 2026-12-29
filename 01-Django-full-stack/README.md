@@ -37,7 +37,7 @@ Open http://127.0.0.1:8000/
 
 ## Local Docker
 
-Use Docker Engine 25 or later with Compose supporting `start_interval`,
+Use Docker Engine 25 or later with Compose supporting `start_interval` and `start --wait`,
 Make and OpenSSL 3 or later. Run these commands from `01-Django-full-stack/`.
 
 | Command | Action |
@@ -53,19 +53,27 @@ redirects to HTTPS. Both ports bind to the local machine only. Sign in with
 an existing account or run `docker compose exec my-02-django python manage.py createsuperuser`
 for a new administrator.
 
-`make bake` runs [scripts/init.sh](scripts/init.sh) before building the containers.
-On first use it generates a private `.env` from [.env.example](.env.example)
-and a local certificate for `localhost`. Subsequent runs keep those files.
+`make bake` runs [scripts/init.sh](scripts/init.sh) to create a private `.env`
+from [.env.example](.env.example) and generate the local HTTPS files on first
+use. It reuses the files in `docker/resources/01-nginx/include/certs/` on
+subsequent runs. Git and Docker builds exclude this directory.
+
+Each `make bake` recreates both containers, copies the certificates and
+private key into `01-nginx` at `/etc/nginx/certs/`, then starts the services.
+Use `make bake` when creating containers because `docker compose up` alone
+skips the copy. A restart of the existing container keeps its copy.
+
 The browser may warn about the local issuer. No system trust settings are
 changed. Verify HTTPS for this request using the generated CA certificate.
 
 ```bash
-curl --cacert vol-01-etc-nginx-certs/ca.crt https://localhost:8443/ -I
+curl --cacert docker/resources/01-nginx/include/certs/ca.crt https://localhost:8443/ -I
 ```
 
-The certificates expire after one year. To renew, run `docker compose down`, move
-`vol-01-etc-nginx-certs/` to a private location outside the repository and
-run `make bake` again. Never share `.env` or `localhost.key`.
+The certificates expire after 365 days. For a new set, move the local
+`certs/` directory to a private location outside the repository and run
+`make bake` again. Never share `.env`, `localhost.key` or an export of the
+running Nginx container.
 
 ### Services and data
 
@@ -80,7 +88,7 @@ run `make bake` again. Never share `.env` or `localhost.key`.
 Use the service names with `docker compose exec`. Run `make wipe` before
 switching to another project that reuses these container and image names.
 
-Nginx mounts [site configuration](vol-x-01-nginx-conf.d/), certificates and
+Nginx mounts [site configuration](vol-x-01-nginx-conf.d/) and
 the collected files in `02-vol-django-static` read-only. Django mounts
 `./mysite` at `/app/mysite`.
 
