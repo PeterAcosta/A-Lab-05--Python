@@ -1,0 +1,21 @@
+FROM python:3.14-slim-trixie AS builder
+COPY --from=ghcr.io/astral-sh/uv:0.12.3 /uv /usr/local/bin/uv
+WORKDIR /app
+COPY pyproject.toml uv.lock ./
+RUN uv sync --locked --no-dev --no-install-project --no-cache
+
+FROM python:3.14-slim-trixie
+ENV PATH="/app/.venv/bin:$PATH" \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+WORKDIR /app/mysite
+COPY --from=builder /app/.venv /app/.venv
+COPY mysite/ ./
+COPY --chmod=0755 docker/entrypoint.02-django.sh /usr/local/bin/entrypoint.sh
+RUN install -d -o www-data -g www-data -m 0700 /app/data && \
+    install -d -o www-data -g www-data -m 0755 /app/staticfiles
+
+USER www-data
+ENTRYPOINT ["entrypoint.sh"]
+CMD ["gunicorn", "config.wsgi:application", "--bind=0.0.0.0:8000", "--workers=1", "--no-control-socket"]

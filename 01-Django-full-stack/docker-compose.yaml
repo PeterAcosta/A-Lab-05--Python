@@ -1,0 +1,69 @@
+name: django-crud
+
+x-service: &service
+  init: true
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options:
+      max-size: "8m"
+      max-file: "3"
+
+services:
+  my-01-nginx:
+    <<: *service
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.01-nginx
+    depends_on:
+      my-02-django:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8080:80"
+      - "127.0.0.1:8443:443"
+    volumes:
+      - ./vol-x-01-nginx-conf.d:/etc/nginx/conf.d:ro
+      - ./vol-01-etc-nginx-certs:/etc/nginx/certs:ro
+      - vol-x-webs-01-02-var-www:/var/www/01--crud/static:ro
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "--cacert", "/etc/nginx/certs/ca.crt", "-o", "/dev/null", "https://localhost/"]
+      interval: 30s
+      start_period: 15s
+      start_interval: 2s
+      timeout: 5s
+      retries: 3
+    networks:
+      - 00-net-crud
+
+  my-02-django:
+    <<: *service
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.02-django
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.prod
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Run make init to create .env}
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:?Set DJANGO_ALLOWED_HOSTS in .env}
+      DJANGO_HSTS_SECONDS: ${DJANGO_HSTS_SECONDS:-31536000}
+    volumes:
+      - vol-02-sqlite-data:/app/data
+      - vol-x-webs-01-02-var-www:/app/staticfiles
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', 8000), 2).close()"]
+      interval: 15s
+      start_period: 15s
+      start_interval: 2s
+      timeout: 5s
+      retries: 3
+    networks:
+      00-net-crud:
+        aliases:
+          - crud-django
+
+volumes:
+  vol-02-sqlite-data:
+  vol-x-webs-01-02-var-www:
+
+networks:
+  00-net-crud:
+    driver: bridge

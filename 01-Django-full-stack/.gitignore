@@ -16,3 +16,10 @@ __pycache__/
 .django_source
 
 db.sqlite3
+db.sqlite3-*
+
+# Docker runtime files
+/data/
+/staticfiles/
+/vol-01-etc-nginx-certs/
+/vol-02-var-backups/

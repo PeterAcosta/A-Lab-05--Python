@@ -1,0 +1,11 @@
+# Only send build inputs to Docker.
+*
+!pyproject.toml
+!uv.lock
+!docker/
+!mysite/
+**/__pycache__/
+**/*.pyc
+**/*.sqlite3*
+**/.env*
+mysite/config/set-tings-old.py
