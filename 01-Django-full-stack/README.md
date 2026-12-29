@@ -1,4 +1,4 @@
-# 01-Django-full-stack
+# Django full-stack
 
 Use [local Docker](#local-docker) to run the CRUD with the production settings.
 For Django's development server, follow the steps below.
@@ -43,10 +43,11 @@ Make and OpenSSL 3 or later. Run these commands from `01-Django-full-stack/`.
 | Command | Action |
 | --- | --- |
 | `make bake` | Initialize the local environment, build both images, start the containers and wait for them to be healthy |
+| `make snap` | Save a snapshot of the shared SQLite database in `vol-02-var-backups/` |
 | `make wipe` | Remove this project's containers, service images, network and generated static files volume |
 
 `make wipe` keeps `mysite/db.sqlite3`, the source code, `.env`, certificates,
-backups, base images and the shared Docker build cache.
+snapshots, base images and the shared Docker build cache.
 
 Open [https://localhost:8443](https://localhost:8443). HTTP on port 8080
 redirects to HTTPS. Both ports bind to the local machine only. Sign in with
@@ -77,9 +78,8 @@ running Nginx container.
 
 ### Services and data
 
-[docker-compose.yaml](docker-compose.yaml) names the project `01-Django-full-stack`.
-Compose displays it as `01-django-full-stack` in lowercase. The Dockerfiles
-and startup scripts live in [docker/](docker/).
+[docker-compose.yaml](docker-compose.yaml) defines a separate project named
+`django-crud`. The Dockerfiles and startup scripts live in [docker/](docker/).
 
 | Compose service | Image | Container | Purpose |
 | --- | --- | --- | --- |
@@ -112,10 +112,14 @@ Django 6.1 can report
 local configuration disables HSTS to avoid affecting other localhost sites.
 HTTPS redirects and secure cookies remain enabled.
 
-Run `sh scripts/backup.sh` while Django is running to save a live SQLite
-snapshot in `vol-02-var-backups/`.
-Keep a private copy of backups off the host. The backup command holds a
-snapshot in memory and is intended for this small database. The database
+Run `make snap` while `02-django` is running. The container takes a snapshot
+of `/app/mysite/db.sqlite3` and checks its integrity before saving it to the
+host. If the container is stopped, the command exits without creating a
+file. Snapshots use the host's local date and time in the format
+`YYYY-MM-DD--HH:MM:SS--django-crud.sqlite3`. If a file already exists for
+that second, the command exits without overwriting it.
+
+Keep a private copy of snapshots off the host. The database
 is excluded from the Docker image but tracked by Git. Use only test data
 and review database changes before committing or pulling.
 

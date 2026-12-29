@@ -3,13 +3,16 @@ export APP_UID := $(shell id -u)
 export APP_GID := $(shell id -g)
 NGINX_CERTS := docker/resources/01-nginx/include/certs
 
-.PHONY: bake wipe
+.PHONY: bake snap wipe
 
 bake:
 	@sh scripts/init.sh "$(NGINX_CERTS)"
 	docker compose create --build --force-recreate
 	docker compose cp "$(NGINX_CERTS)" my-01-nginx:/etc/nginx/
 	docker compose start --wait
+
+snap:
+	@sh scripts/snap.sh
 
 # Compose validates these variables even when .env is missing during teardown.
 wipe:
