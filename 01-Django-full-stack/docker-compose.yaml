@@ -1,4 +1,4 @@
-name: django-crud
+name: 01-Django-full-stack
 
 x-service: &service
   init: true

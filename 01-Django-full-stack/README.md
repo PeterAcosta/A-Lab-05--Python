@@ -1,4 +1,4 @@
-# Django full-stack
+# 01-Django-full-stack
 
 Use [local Docker](#local-docker) to run the CRUD with the production settings.
 For Django's development server, follow the steps below.
@@ -77,8 +77,9 @@ running Nginx container.
 
 ### Services and data
 
-[docker-compose.yaml](docker-compose.yaml) defines a separate project named
-`django-crud`. The Dockerfiles and startup scripts live in [docker/](docker/).
+[docker-compose.yaml](docker-compose.yaml) names the project `01-Django-full-stack`.
+Compose displays it as `01-django-full-stack` in lowercase. The Dockerfiles
+and startup scripts live in [docker/](docker/).
 
 | Compose service | Image | Container | Purpose |
 | --- | --- | --- | --- |
