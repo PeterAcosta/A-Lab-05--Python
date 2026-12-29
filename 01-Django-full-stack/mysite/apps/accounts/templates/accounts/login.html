@@ -1,0 +1,23 @@
+{% extends "accounts/base.html" %}
+
+{% block title %}Sign in{% endblock %}
+
+{% block account_content %}
+    <h1>Welcome back</h1>
+    <p>Sign in to your {{ brand_name }} workspace.</p>
+    <form method="post" action="{% url 'accounts:login' %}">
+        {% csrf_token %}
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+        {% if form.non_field_errors %}<div role="alert">{{ form.non_field_errors }}</div>{% endif %}
+        {% include "accounts/includes/input.html" with field=form.username icon="user-round" %}
+        {% include "accounts/includes/input.html" with field=form.password icon="lock" %}
+
+        <button type="submit" class="button primary">
+            Sign in
+            {% include "components/icon.html" with name="log-in" %}
+        </button>
+    </form>
+    <p class="account-switch">
+        New here? <a href="{{ alternate_url }}">Create an account</a>
+    </p>
+{% endblock %}

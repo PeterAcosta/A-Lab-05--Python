@@ -1,0 +1,22 @@
+{% if user.is_authenticated %}
+    {% include "components/session_user.html" %}
+
+    <form method="post" action="{% url 'accounts:logout' %}" class="session-action">
+        {% csrf_token %}
+        <button type="submit" class="button" aria-label="Sign out" title="Sign out @{{ user.username }}">
+            {% include "components/icon.html" with name="log-out" %}
+
+            <span>Sign out</span>
+        </button>
+    </form>
+{% else %}
+    {% url 'accounts:login' as login_url %}
+    <span class="session-divider" aria-hidden="true"></span>
+    <a class="button session-action"
+       href="{% if request.path == login_url %}#{{ form.username.id_for_label }}{% else %}{{ alternate_url|default:login_url }}{% endif %}"
+       aria-label="Sign in">
+        {% include "components/icon.html" with name="log-in" %}
+
+        <span>Sign in</span>
+    </a>
+{% endif %}

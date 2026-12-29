@@ -1,0 +1,12 @@
+{% for message in messages %}
+    <div class="message {{ message.tags }}" role="status">
+        {% include "components/icon.html" with name="circle-check" %}
+
+        <span>{{ message }}</span>
+        {% if not hide_dismiss %}
+            <button type="button" class="icon-button" aria-label="Dismiss message" data-dismiss>
+                {% include "components/icon.html" with name="x" %}
+            </button>
+        {% endif %}
+    </div>
+{% endfor %}

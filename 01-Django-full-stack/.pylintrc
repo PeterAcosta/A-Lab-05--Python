@@ -1,0 +1,39 @@
+# Archivo de configuración de Pylint para un proyecto Django
+# el rc significa "run commands"
+# Esto es un comentario con #
+; Esto también es un comentario con punto y coma
+
+
+[MASTER]
+load-plugins=pylint_django
+ignore=migrations,.venv,__pycache__
+
+
+[PYLINT_DJANGO]
+django-settings-module=config.settings.dev
+
+
+
+[DESIGN]
+# Allow Django's class-based views to use multiple inheritance:
+max-parents=12
+
+[FORMAT]
+# Longitud de línea (Django suele necesitar más)
+max-line-length=140
+
+
+[MESSAGES CONTROL]
+# Desactivar advertencias específicas
+disable=
+    ; no-member,                   ### Django crea atributos dinámicamente
+    ; import-error,                ### A veces hay falsos positivos
+    ; too-many-ancestors,          ### Las vistas de Django heredan mucho
+    ; broad-except,                ### Permitir except Exception en algunos casos
+    ; unused-argument              ### Argumentos no usados en vistas Django
+    missing-docstring,           ### No requerir docstrings en todo
+    too-few-public-methods,      ### Clases simples de Django
+    invalid-name,                ### Nombres cortos como "pk" son normales
+    fixme,                       ### Permitir comentarios TODO
+
+

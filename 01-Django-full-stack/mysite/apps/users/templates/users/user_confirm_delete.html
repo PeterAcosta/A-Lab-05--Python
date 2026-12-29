@@ -1,0 +1,42 @@
+{% extends "users/base.html" %}
+
+{% block title %}
+    {% if view.deleting_self %}Delete account{% else %}Delete user{% endif %}
+{% endblock %}
+
+{% block section %}
+    {% if view.deleting_self %}Delete account{% else %}Delete user{% endif %}
+{% endblock %}
+
+{% block content %}
+    <form method="post" class="panel confirmation">
+        {% csrf_token %}
+        <div class="panel-body">
+            {% include "components/icon.html" with name="triangle-alert" %}
+
+            {% if view.deleting_self %}
+                <h1>Delete your account?</h1>
+                <p>This will permanently delete your account and profile data and sign you out. You can’t undo this action.</p>
+            {% else %}
+                <h1>Delete this user?</h1>
+                <p>This will permanently delete the account and its profile data. You can’t undo this action.</p>
+            {% endif %}
+            <div class="identity">
+                {% include "users/includes/avatar.html" with account=target_user %}
+
+                <div class="identity-text">
+                    <strong>{{ target_user.display_name }}</strong>
+                    <span>@{{ target_user.username }}</span>
+                </div>
+            </div>
+        </div>
+        <div class="panel-actions">
+            <a class="button" href="{% url 'users:user_detail' target_user.pk %}{{ view.directory_query }}">Cancel</a>
+            <button type="submit" class="button destructive">
+                {% include "components/icon.html" with name="trash2" %}
+
+                {% if view.deleting_self %}Delete my account{% else %}Delete user{% endif %}
+            </button>
+        </div>
+    </form>
+{% endblock %}

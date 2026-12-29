@@ -1,0 +1,46 @@
+<dialog class="panel help" id="help" aria-labelledby="help-title">
+    <form method="dialog" class="panel-header">
+        <h2 id="help-title">Help &amp; shortcuts</h2>
+        <button type="submit" class="icon-button" aria-label="Close help">
+            {% include "components/icon.html" with name="x" %}
+        </button>
+    </form>
+    <div class="panel-body">
+        {% if request.resolver_match.namespace == "faker" %}
+            <p>Choose a batch size and a region. Sample profiles show the naming style for that region.</p>
+            <p>If you have permission to add users, select Generate users to save the batch to the directory.</p>
+            <p>Join dates and last sign-ins are simulated. No emails are sent.</p>
+        {% else %}
+            <p>Enter a name, username or email address and press Enter. Filter by status or role to narrow your search.</p>
+            <p>Select a name to view the profile and see which actions are available to you.</p>
+            {% if request.user.is_superuser or request.user.is_staff %}
+                <p>Open Edit user, select Active or Inactive under Account access, then select Save changes.</p>
+            {% endif %}
+            {% if request.user.is_superuser %}
+                <p>To assign a role, open another user’s profile and select Edit user. Choose a role under Account access and save.</p>
+            {% endif %}
+        {% endif %}
+        <dl class="shortcuts">
+            {% if request.resolver_match.url_name == "user_list" %}
+                <div>
+                    <dt>Search the directory</dt>
+                    <dd>
+                        <kbd>/</kbd>
+                    </dd>
+                </div>
+            {% endif %}
+            <div>
+                <dt>Open help</dt>
+                <dd>
+                    <kbd>?</kbd>
+                </dd>
+            </div>
+            <div>
+                <dt>Close the menu or help</dt>
+                <dd>
+                    <kbd>Esc</kbd>
+                </dd>
+            </div>
+        </dl>
+    </div>
+</dialog>

@@ -1,0 +1,92 @@
+{% extends "users/base.html" %}
+
+{% load user_permissions %}
+
+{% block title %}Profile · {{ target_user.username }}{% endblock %}
+
+{% block section %}Profile{% endblock %}
+
+{% block content %}
+    <div class="record">
+        {% include "users/includes/back.html" %}
+
+        <section class="panel profile" aria-labelledby="profile-title">
+            <div class="profile-heading">
+                {% include "users/includes/avatar.html" with account=target_user %}
+
+                <div>
+                    <div class="user-title">
+                        <h1 id="profile-title">{{ target_user.display_name }}</h1>
+                        {% include "users/includes/user_id.html" with account=target_user %}
+                    </div>
+                    <p>@{{ target_user.username }}</p>
+                </div>
+                {% include "users/includes/status.html" with account=target_user %}
+            </div>
+            <dl class="profile-data">
+                <div>
+                    <dt>First name</dt>
+                    <dd>
+                        {{ target_user.first_name|default:"Not provided" }}
+                    </dd>
+                </div>
+                <div>
+                    <dt>Last name</dt>
+                    <dd>
+                        {{ target_user.last_name|default:"Not provided" }}
+                    </dd>
+                </div>
+                <div>
+                    <dt>Email address</dt>
+                    <dd>
+                        {{ target_user.email|default:"No email address" }}
+                    </dd>
+                </div>
+                <div>
+                    <dt>Role</dt>
+                    <dd>
+                        {% include "users/includes/role.html" with account=target_user %}
+                    </dd>
+                </div>
+                <div>
+                    <dt>Date joined</dt>
+                    <dd>
+                        <time datetime="{{ target_user.date_joined|date:'c' }}"
+                              data-date="long">{{ target_user.date_joined|date:"F j, Y" }}</time>
+                    </dd>
+                </div>
+                <div>
+                    <dt>Last sign-in</dt>
+                    <dd>
+                        {% if target_user.last_login %}
+                            <time datetime="{{ target_user.last_login|date:'c' }}"
+                                  data-date="withTime">{{ target_user.last_login|date:"M j, Y, g:i A T" }}</time>
+                        {% else %}
+                            Never signed in
+                        {% endif %}
+                    </dd>
+                </div>
+            </dl>
+            {% with can_edit=request.user|can_edit_user:target_user can_delete=request.user|can_delete_user:target_user %}
+                {% if can_edit or can_delete %}
+                    <div class="panel-actions">
+                        {% if can_delete %}
+                            <a class="button plain danger" href="{% url 'users:user_delete' target_user.pk %}{{ view.directory_query }}">
+                                {% include "components/icon.html" with name="trash2" %}
+
+                                Delete
+                            </a>
+                        {% endif %}
+                        {% if can_edit %}
+                            <a class="button primary" href="{% url 'users:user_update' target_user.pk %}{{ view.directory_query }}">
+                                {% include "components/icon.html" with name="pencil" %}
+
+                                Edit user
+                            </a>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+        </section>
+    </div>
+{% endblock %}

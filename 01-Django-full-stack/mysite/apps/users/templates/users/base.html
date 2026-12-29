@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% load static %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{% static 'users/users.css' %}?v=6">
+{% endblock %}
+
+{% block navigation %}
+    {% include "users/includes/navigation.html" %}
+{% endblock %}
+
+{% block tools %}
+    <button type="button" class="nav-link help-link" id="open-help">
+        {% include "components/icon.html" with name="circle-help" %}
+
+        Help &amp; shortcuts
+        <kbd>?</kbd>
+    </button>
+{% endblock %}
+
+{% block breadcrumbs %}
+    {% include "components/icon.html" with name="chevron-right" %}
+
+    <a href="{% url 'users:user_list' %}">Users</a>
+    {% if request.resolver_match.url_name != "user_list" %}
+        {% include "components/icon.html" with name="chevron-right" %}
+
+        <span>
+            {% block section %}{% endblock %}
+        </span>
+    {% endif %}
+{% endblock %}
+
+{% block dialogs %}
+    {% include "users/includes/help.html" %}
+{% endblock %}

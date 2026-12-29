@@ -1,0 +1,19 @@
+{% if account.is_superuser %}
+    <span class="role role-admin">
+        {% include "components/icon.html" with name="shield-check" %}
+
+        Administrator
+    </span>
+{% elif account.is_staff %}
+    <span class="role role-staff">
+        {% include "components/icon.html" with name="briefcase-business" %}
+
+        Staff
+    </span>
+{% else %}
+    <span class="role role-member">
+        {% include "components/icon.html" with name="user-round" %}
+
+        Member
+    </span>
+{% endif %}

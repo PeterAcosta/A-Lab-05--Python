@@ -1,0 +1,58 @@
+{% load user_permissions %}
+
+<tr {% if account.pk == request.user.pk %}class="current-user" aria-description="Your account"{% endif %}>
+    <th scope="row">
+        <a class="identity" href="{% url 'users:user_detail' account.pk %}{{ view.directory_query }}">
+            {% include "users/includes/avatar.html" %}
+
+            <span class="identity-text">
+                <strong>{{ account.display_name }}</strong>
+                <span>
+                    {% include "users/includes/user_id.html" with compact=True %}
+
+                    · <span class="username">@{{ account.username }}</span>
+                    {% if account.email %}<span class="compact-email" title="{{ account.email }}">{{ account.email }}</span>{% endif %}
+                </span>
+            </span>
+        </a>
+    </th>
+    <td class="email">
+        <span title="{{ account.email }}">{{ account.email|default:"No email address" }}</span>
+    </td>
+    <td>
+        {% include "users/includes/role.html" %}
+    </td>
+    <td>
+        {% include "users/includes/status.html" %}
+    </td>
+    <td class="joined">
+        <span>Joined</span>
+        <time datetime="{{ account.date_joined|date:'c' }}" data-date="short">{{ account.date_joined|date:"M j, Y" }}</time>
+    </td>
+    <td>
+        <div class="actions">
+            <a class="icon-button"
+               href="{% url 'users:user_detail' account.pk %}{{ view.directory_query }}"
+               title="View profile"
+               aria-label="View profile for {{ account.username }}">
+                {% include "components/icon.html" with name="eye" %}
+            </a>
+            {% if request.user|can_edit_user:account %}
+                <a class="icon-button"
+                   href="{% url 'users:user_update' account.pk %}{{ view.directory_query }}"
+                   title="Edit"
+                   aria-label="Edit {{ account.username }}">
+                    {% include "components/icon.html" with name="pencil" %}
+                </a>
+            {% endif %}
+            {% if request.user|can_delete_user:account %}
+                <a class="icon-button danger"
+                   href="{% url 'users:user_delete' account.pk %}{{ view.directory_query }}"
+                   title="Delete"
+                   aria-label="Delete {{ account.username }}">
+                    {% include "components/icon.html" with name="trash2" %}
+                </a>
+            {% endif %}
+        </div>
+    </td>
+</tr>

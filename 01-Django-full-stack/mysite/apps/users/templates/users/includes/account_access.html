@@ -1,0 +1,50 @@
+<fieldset class="account-access">
+    <legend>
+        {% include "components/icon.html" with name="shield-check" %}
+
+        Account access
+    </legend>
+    <div class="field-grid">
+        {% if form.last_active_admin %}
+            <div>
+                Status
+                {% include "users/includes/status.html" with account=object %}
+
+                <p class="hint">
+                    This is the last active administrator{% if object.is_staff %} with Django admin access{% endif %}. Status and role are read-only.
+                </p>
+                {{ form.status.errors }}
+            </div>
+        {% else %}
+            <div role="radiogroup" aria-labelledby="status-label">
+                <span id="status-label">Status</span>
+                <div class="status-options">
+                    {% for option in form.status %}
+                        <label>
+                            {{ option.tag }}
+                            {{ option.choice_label }}
+                        </label>
+                    {% endfor %}
+                </div>
+                {{ form.status.errors }}
+            </div>
+        {% endif %}
+        {% if form.role and not form.last_active_admin %}
+            {% include "components/field.html" with field=form.role %}
+
+        {% else %}
+            <div class="fixed-role">
+                Role
+                {% include "users/includes/role.html" with account=object %}
+
+                {{ form.role.errors }}
+            </div>
+        {% endif %}
+    </div>
+    {% if form.role and not object.is_superuser %}
+        <p class="access-warning admin-warning">Administrators have full access to all users and settings in Django admin.</p>
+    {% endif %}
+    {% if request.user.pk == object.pk and not form.last_active_admin %}
+        <p class="access-warning self-warning">Deactivating your own account will sign you out.</p>
+    {% endif %}
+</fieldset>

@@ -1,0 +1,60 @@
+{% extends "layout.html" %}
+
+{% load static %}
+
+{% block body %}
+    <aside class="sidebar" id="sidebar" aria-label="Main menu">
+        <a class="brand" href="{% url 'home' %}">
+            <img src="{% static 'images/brand.svg' %}" width="38" height="38" alt="">
+            {{ brand_name }}
+        </a>
+        <button class="icon-button close-nav" type="button" data-close-nav aria-label="Close menu">
+            {% include "components/icon.html" with name="x" %}
+        </button>
+        {% block navigation %}{% endblock %}
+
+        <div class="sidebar-footer">
+            {% block tools %}{% endblock %}
+
+            {% if request.user.is_active and request.user.is_staff %}
+                <a class="nav-link admin-link" href="{% url 'admin:index' %}">
+                    {% include "components/icon.html" with name="lock" %}
+
+                    Django admin
+                </a>
+            {% endif %}
+            {% if user.is_authenticated %}
+                {% include "components/session_user.html" with sidebar=True %}
+            {% endif %}
+        </div>
+    </aside>
+    <div class="overlay" data-close-nav></div>
+    <div class="shell">
+        <header class="topbar">
+            <button type="button" class="icon-button" id="toggle-nav" aria-controls="sidebar" aria-label="Toggle menu">
+                {% include "components/icon.html" with name="panel-left" %}
+            </button>
+            <nav class="breadcrumbs" aria-label="Breadcrumbs">
+                <a href="{% url 'home' %}" aria-label="Home">
+                    {% include "components/icon.html" with name="house" %}
+                </a>
+                {% block breadcrumbs %}{% endblock %}
+            </nav>
+            <div class="date">
+                {% include "components/icon.html" with name="calendar-days" %}
+
+                <time datetime="{% now 'c' %}" data-date="long">{% now "F j, Y" %}</time>
+            </div>
+            {% include "components/theme_switch.html" %}
+            {% include "components/session.html" %}
+        </header>
+        <main class="content" id="main">
+            {% include "components/messages.html" %}
+
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+    {% block dialogs %}{% endblock %}
+
+    <script src="{% static 'js/app.js' %}" defer></script>
+{% endblock %}

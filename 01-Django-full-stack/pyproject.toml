@@ -1,0 +1,39 @@
+[project]
+name = "01-django-full-stack"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "django~=6.1",
+]
+
+
+[dependency-groups]
+dev = [
+    "autopep8>=2.3.2",
+    "djlint>=1.54.8",
+    "faker>=40.83.0",
+    "pylint>=4.2.0",
+    "pylint-django>=2.8.0",
+]
+
+[tool.autopep8]
+max_line_length = 140
+indent_size = 4
+
+
+[tool.djlint]
+# djlint : Django Linter Configuration
+profile = "django"
+max_line_length = 140
+max_attribute_length = 140
+indent = 4
+close_void_tags = false
+format_css = true
+format_js = true
+use_gitignore = true
+blank_line_after_tag = "load,extends,include,endblock"
+# H006 img sin width/height, H014 líneas en blanco de más,
+# H021 estilos inline, H030 meta description
+ignore = "H006,H014,H021,H030"
