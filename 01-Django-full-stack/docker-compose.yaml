@@ -40,13 +40,27 @@ services:
     build:
       context: .
       dockerfile: docker/Dockerfile.02-django
+      args:
+        APP_UID: ${APP_UID:-1000}
+        APP_GID: ${APP_GID:-1000}
     environment:
       DJANGO_SETTINGS_MODULE: config.settings.prod
-      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Run make init to create .env}
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Run make bake to create .env}
       DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:?Set DJANGO_ALLOWED_HOSTS in .env}
       DJANGO_HSTS_SECONDS: ${DJANGO_HSTS_SECONDS:-31536000}
     volumes:
-      - vol-02-sqlite-data:/app/data
+      # SQLite needs its journal files in the same directory as db.sqlite3.
+      - type: bind
+        source: ./mysite
+        target: /app/mysite
+        bind:
+          create_host_path: false
+      # Keep the application code read-only inside the writable SQLite directory.
+      - ./mysite/manage.py:/app/mysite/manage.py:ro
+      - ./mysite/apps:/app/mysite/apps:ro
+      - ./mysite/config:/app/mysite/config:ro
+      - ./mysite/static:/app/mysite/static:ro
+      - ./mysite/templates:/app/mysite/templates:ro
       - vol-x-webs-01-02-var-www:/app/staticfiles
     healthcheck:
       test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', 8000), 2).close()"]
@@ -61,7 +75,6 @@ services:
           - crud-django
 
 volumes:
-  vol-02-sqlite-data:
   vol-x-webs-01-02-var-www:
 
 networks:

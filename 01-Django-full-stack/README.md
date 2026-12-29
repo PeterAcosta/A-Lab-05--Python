@@ -40,17 +40,20 @@ Open http://127.0.0.1:8000/
 Use Docker Engine 25 or later with Compose supporting `start_interval`,
 Make and OpenSSL 3 or later. Run these commands from `01-Django-full-stack/`.
 
-```bash
-make bake
-make ps
-make check
-```
+| Command | Action |
+| --- | --- |
+| `make bake` | Initialize the local environment, build both images, start the containers and wait for them to be healthy |
+| `make wipe` | Remove this project's containers, service images, network and generated static files volume |
+
+`make wipe` keeps `mysite/db.sqlite3`, the source code, `.env`, certificates,
+backups, base images and the shared Docker build cache.
 
 Open [https://localhost:8443](https://localhost:8443). HTTP on port 8080
-redirects to HTTPS. Both ports bind to the local machine only. Register a
-new user or run `make createsuperuser` for an administrator.
+redirects to HTTPS. Both ports bind to the local machine only. Sign in with
+an existing account or run `docker compose exec my-02-django python manage.py createsuperuser`
+for a new administrator.
 
-`make bake` runs `make init` before building and starting the containers.
+`make bake` runs [scripts/init.sh](scripts/init.sh) before building the containers.
 On first use it generates a private `.env` from [.env.example](.env.example)
 and a local certificate for `localhost`. Subsequent runs keep those files.
 The browser may warn about the local issuer. No system trust settings are
@@ -60,7 +63,7 @@ changed. Verify HTTPS for this request using the generated CA certificate.
 curl --cacert vol-01-etc-nginx-certs/ca.crt https://localhost:8443/ -I
 ```
 
-The certificates expire after one year. To renew, run `make down`, move
+The certificates expire after one year. To renew, run `docker compose down`, move
 `vol-01-etc-nginx-certs/` to a private location outside the repository and
 run `make bake` again. Never share `.env` or `localhost.key`.
 
@@ -72,31 +75,33 @@ run `make bake` again. Never share `.env` or `localhost.key`.
 | Service | Purpose | Storage |
 | --- | --- | --- |
 | `my-01-nginx` | HTTPS, static files and reverse proxy | Site configuration in [vol-x-01-nginx-conf.d/](vol-x-01-nginx-conf.d/), certificates and collected files mounted read-only |
-| `my-02-django` | Gunicorn with one worker running `config.settings.prod` | SQLite in `vol-02-sqlite-data`, static files in `vol-x-webs-01-02-var-www` |
+| `my-02-django` | Gunicorn with one worker running `config.settings.prod` | Host directory `./mysite` at `/app/mysite`, collected static files in `vol-x-webs-01-02-var-www` |
 
-On startup Django applies migrations and collects static files. The production
-database starts empty at `/app/data/db.sqlite3`. Development continues to use
-`mysite/db.sqlite3`. The development database, local secrets and virtual
-environment are excluded from the images. Only Django can access SQLite.
+**Development and Docker share `mysite/db.sqlite3`.** Changes to users,
+passwords and permissions in either environment affect the same file.
+On startup Django applies migrations to that file and collects static files.
+The host directory is mounted so SQLite can create its journal beside the
+database. The application, configuration, templates, static sources and
+`manage.py` are mounted read-only inside it. Nginx has no access to this directory.
 
-`make check` runs deployment and migration checks. Django 6.1 can report
+Run `make bake` as the owner of the checkout. The image runs Django with
+that user's numeric UID and GID so it can write to the mounted directory.
+Run one server at a time to avoid competing writes. You may need to sign
+in again when switching settings because the secret keys differ.
+
+To check the running deployment, run
+`docker compose exec my-02-django python manage.py check --deploy`.
+Django 6.1 can report
 `mail.W001` because this CRUD sends no mail and `security.W004` because the
 local configuration disables HSTS to avoid affecting other localhost sites.
 HTTPS redirects and secure cookies remain enabled.
 
-| Command | Action |
-| --- | --- |
-| `make help` | List all commands |
-| `make bake` | Start the stack or rebuild after changing code or dependencies |
-| `make logs` | Follow logs, rotated by Docker |
-| `./go-container.sh 01` or `./go-container.sh 02` | Open a shell in Nginx or Django |
-| `make nginx_reload` | Test and reload the site configuration |
-| `make exec_backup` | Save a live SQLite snapshot in `vol-02-var-backups/` |
-| `make down` and `make up` | Stop and start the project while preserving data |
-
-Keep a private copy of backups off the host. **`docker compose down -v`
-deletes the SQLite volume.** The backup command holds a snapshot in memory
-and is intended for this small database.
+Run `sh scripts/backup.sh` while Django is running to save a live SQLite
+snapshot in `vol-02-var-backups/`.
+Keep a private copy of backups off the host. The backup command holds a
+snapshot in memory and is intended for this small database. The database
+is excluded from the Docker image but tracked by Git. Use only test data
+and review database changes before committing or pulling.
 
 ### Using a shared Nginx on another host
 
@@ -104,18 +109,20 @@ and is intended for this small database.
    (for example, generate one with `openssl rand -hex 48`). Set
    `DJANGO_ALLOWED_HOSTS` to the actual hostnames, separated by commas.
    Leave out the local `DJANGO_HSTS_SECONDS=0` override once HTTPS is permanent.
-2. Run `make app` to build and start Django alone. It publishes no host port.
+2. Run `docker compose up --build --wait my-02-django` to start Django alone.
+   It publishes no host port.
 3. Attach the shared proxy to `django-crud_00-net-crud` as an external Docker
    network. Mount the external volume `django-crud_vol-x-webs-01-02-var-www`
-   read-only at `/var/www/01--crud/static`. Keep the SQLite volume private.
+   read-only at `/var/www/01--crud/static`. Keep `mysite/` private.
 4. Use [01--crud.conf](vol-x-01-nginx-conf.d/01--crud.conf) as a reference
    for the upstream `crud-django:8000` and `/static/`. Use the public domain,
    HTTPS port and real certificate on that proxy. Include the
    [proxy headers](docker/resources/01-nginx/include/proxy-django.conf)
    so the proxy sets the original host and scheme for Django.
 
-Before allowing public access, review the open registration and directory
-visibility described below. Use fictitious data for the lab.
+This bind mount lets Django write to the source directory. Before a public
+deployment, isolate the writable data from the code, use a separate database
+with private credentials and review registration and directory visibility.
 
 ## User directory
 
@@ -207,7 +214,7 @@ uv run djlint mysite/templates mysite/apps/users/templates mysite/apps/accounts/
 Sign in to open the development-only [Faker app](mysite/apps/faker/README.md)
 at `/faker/`. Select a locale and 1–10 accounts per batch. Previewing the
 examples does not save anything. Generating accounts requires permission
-to add users. Use only a development database.
+to add users. Generated accounts are also visible in local Docker.
 
 ```bash
 uv run python mysite/manage.py test apps.faker

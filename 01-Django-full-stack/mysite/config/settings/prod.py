@@ -14,9 +14,9 @@ SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
 SECURE_HSTS_SECONDS = int(os.environ.get("DJANGO_HSTS_SECONDS", "31536000"))
 
-DATABASES["default"]["NAME"] = BASE_DIR.parent / "data" / "db.sqlite3"
 DATABASES["default"]["CONN_MAX_AGE"] = 60
 STATIC_ROOT = BASE_DIR.parent / "staticfiles"
 
-# This CRUD has no outbound email. Keep the console backend in development only.
+# Email is intentionally disabled.
 MAILERS = {}
+SILENCED_SYSTEM_CHECKS = ["mail.W001"]

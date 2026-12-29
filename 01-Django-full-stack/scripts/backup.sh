@@ -9,7 +9,7 @@ docker compose exec -T my-02-django python -c '
 import sqlite3
 import sys
 
-source = sqlite3.connect("file:/app/data/db.sqlite3?mode=ro", uri=True)
+source = sqlite3.connect("file:/app/mysite/db.sqlite3?mode=ro", uri=True)
 snapshot = sqlite3.connect(":memory:")
 source.backup(snapshot)
 sys.stdout.buffer.write(snapshot.serialize())
