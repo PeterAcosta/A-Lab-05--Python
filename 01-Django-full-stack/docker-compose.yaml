@@ -12,6 +12,8 @@ x-service: &service
 services:
   my-01-nginx:
     <<: *service
+    image: 01-image-nginx
+    container_name: 01-nginx
     build:
       context: .
       dockerfile: docker/Dockerfile.01-nginx
@@ -24,7 +26,7 @@ services:
     volumes:
       - ./vol-x-01-nginx-conf.d:/etc/nginx/conf.d:ro
       - ./vol-01-etc-nginx-certs:/etc/nginx/certs:ro
-      - vol-x-webs-01-02-var-www:/var/www/01--crud/static:ro
+      - 02-vol-django-static:/var/www/01--crud/static:ro
     healthcheck:
       test: ["CMD", "curl", "-fsS", "--cacert", "/etc/nginx/certs/ca.crt", "-o", "/dev/null", "https://localhost/"]
       interval: 30s
@@ -33,10 +35,12 @@ services:
       timeout: 5s
       retries: 3
     networks:
-      - 00-net-crud
+      - 01-net-django
 
   my-02-django:
     <<: *service
+    image: 02-image-django
+    container_name: 02-django
     build:
       context: .
       dockerfile: docker/Dockerfile.02-django
@@ -61,7 +65,7 @@ services:
       - ./mysite/config:/app/mysite/config:ro
       - ./mysite/static:/app/mysite/static:ro
       - ./mysite/templates:/app/mysite/templates:ro
-      - vol-x-webs-01-02-var-www:/app/staticfiles
+      - 02-vol-django-static:/app/staticfiles
     healthcheck:
       test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', 8000), 2).close()"]
       interval: 15s
@@ -70,13 +74,15 @@ services:
       timeout: 5s
       retries: 3
     networks:
-      00-net-crud:
+      01-net-django:
         aliases:
           - crud-django
 
 volumes:
-  vol-x-webs-01-02-var-www:
+  02-vol-django-static:
+    name: 02-vol-django-static
 
 networks:
-  00-net-crud:
+  01-net-django:
+    name: 01-net-django
     driver: bridge

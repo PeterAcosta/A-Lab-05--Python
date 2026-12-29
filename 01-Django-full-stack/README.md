@@ -72,10 +72,17 @@ run `make bake` again. Never share `.env` or `localhost.key`.
 [docker-compose.yaml](docker-compose.yaml) defines a separate project named
 `django-crud`. The Dockerfiles and startup scripts live in [docker/](docker/).
 
-| Service | Purpose | Storage |
-| --- | --- | --- |
-| `my-01-nginx` | HTTPS, static files and reverse proxy | Site configuration in [vol-x-01-nginx-conf.d/](vol-x-01-nginx-conf.d/), certificates and collected files mounted read-only |
-| `my-02-django` | Gunicorn with one worker running `config.settings.prod` | Host directory `./mysite` at `/app/mysite`, collected static files in `vol-x-webs-01-02-var-www` |
+| Compose service | Image | Container | Purpose |
+| --- | --- | --- | --- |
+| `my-01-nginx` | `01-image-nginx` | `01-nginx` | HTTPS, static files and reverse proxy |
+| `my-02-django` | `02-image-django` | `02-django` | Gunicorn with one worker running `config.settings.prod` |
+
+Use the service names with `docker compose exec`. Run `make wipe` before
+switching to another project that reuses these container and image names.
+
+Nginx mounts [site configuration](vol-x-01-nginx-conf.d/), certificates and
+the collected files in `02-vol-django-static` read-only. Django mounts
+`./mysite` at `/app/mysite`.
 
 **Development and Docker share `mysite/db.sqlite3`.** Changes to users,
 passwords and permissions in either environment affect the same file.
@@ -111,8 +118,8 @@ and review database changes before committing or pulling.
    Leave out the local `DJANGO_HSTS_SECONDS=0` override once HTTPS is permanent.
 2. Run `docker compose up --build --wait my-02-django` to start Django alone.
    It publishes no host port.
-3. Attach the shared proxy to `django-crud_00-net-crud` as an external Docker
-   network. Mount the external volume `django-crud_vol-x-webs-01-02-var-www`
+3. Attach the shared proxy to `01-net-django` as an external Docker
+   network. Mount the external volume `02-vol-django-static`
    read-only at `/var/www/01--crud/static`. Keep `mysite/` private.
 4. Use [01--crud.conf](vol-x-01-nginx-conf.d/01--crud.conf) as a reference
    for the upstream `crud-django:8000` and `/static/`. Use the public domain,
