@@ -14,6 +14,7 @@ services:
     <<: *service
     image: 01-image-nginx
     container_name: 01-nginx
+    hostname: 01-nginx
     build:
       context: .
       dockerfile: docker/Dockerfile.01-nginx
@@ -44,6 +45,7 @@ services:
     <<: *service
     image: 02-image-django
     container_name: 02-django
+    hostname: 02-django
     build:
       context: .
       dockerfile: docker/Dockerfile.02-django

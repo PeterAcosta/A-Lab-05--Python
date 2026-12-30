@@ -95,6 +95,13 @@ running Nginx container.
 Use the service names with `docker compose exec`. Run `make wipe` before
 switching to another project that reuses these container and image names.
 
+Run [`./go-container.sh`](go-container.sh) to list all running Docker
+containers. Enter the number shown next to `01-nginx` or `02-django`.
+Both containers open Bash. The prompt shows the service number and base
+image in yellow, the user and hostname in red, and the current directory
+in blue. Fixed hostnames keep `root@01-nginx` and `django@02-django`
+in the prompts across container recreations. Type `exit` to return to the menu.
+
 `make bake` creates `vol-02-app-staticfiles/` on the host. Django mounts
 it at `/app/staticfiles` and runs `collectstatic` on startup. Nginx mounts
 the same directory read-only at `/var/www/01--crud/static` and serves it

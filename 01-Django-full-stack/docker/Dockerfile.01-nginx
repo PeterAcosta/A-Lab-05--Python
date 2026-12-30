@@ -1,3 +1,11 @@
-FROM nginx:1.30-alpine
+ARG NGINX_IMAGE=nginx:1.30-alpine
+FROM ${NGINX_IMAGE}
+ARG NGINX_IMAGE
+ENV NGINX_IMAGE=${NGINX_IMAGE}
+
+RUN apk add --no-cache bash && \
+    sed -i '/^root:/s|:[^:]*$|:/bin/bash|' /etc/passwd
+
+COPY docker/resources/01-nginx/include/bashrc /root/.bashrc
 COPY docker/resources/01-nginx/include/*.conf /etc/nginx/snippets/
 COPY --chmod=0755 docker/entrypoint.01-nginx.sh /docker-entrypoint.d/40-check-config.sh

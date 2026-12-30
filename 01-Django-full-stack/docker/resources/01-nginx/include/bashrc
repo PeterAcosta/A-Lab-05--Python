@@ -1,0 +1,2 @@
+# Highlight the image, user and host, and working directory.
+PS1='{\[\e[1;33m\]01 ${NGINX_IMAGE}\[\e[0m\]} [\[\e[1;31m\]\u@\h\[\e[0m\]:\[\e[1;34m\]\w\[\e[0m\]] $ '

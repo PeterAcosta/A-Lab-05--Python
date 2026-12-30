@@ -1,11 +1,14 @@
-FROM python:3.14-slim-trixie AS builder
+ARG PYTHON_IMAGE=python:3.14-slim-trixie
+FROM ${PYTHON_IMAGE} AS builder
 COPY --from=ghcr.io/astral-sh/uv:0.12.3 /uv /usr/local/bin/uv
 WORKDIR /app
 COPY pyproject.toml uv.lock ./
 RUN uv sync --locked --no-dev --no-install-project --no-cache
 
-FROM python:3.14-slim-trixie
-ENV PATH="/app/.venv/bin:$PATH" \
+FROM ${PYTHON_IMAGE}
+ARG PYTHON_IMAGE
+ENV PYTHON_IMAGE=${PYTHON_IMAGE} \
+    PATH="/app/.venv/bin:$PATH" \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
 
@@ -16,7 +19,11 @@ COPY --chmod=0755 docker/entrypoint.02-django.sh /usr/local/bin/entrypoint.sh
 
 ARG APP_UID=1000
 ARG APP_GID=1000
-RUN test "$APP_UID" -ne 0 && install -d -o "$APP_UID" -g "$APP_GID" -m 0755 /app/staticfiles
+RUN test "$APP_UID" -ne 0 && \
+    (getent group "$APP_GID" >/dev/null || groupadd --gid "$APP_GID" django) && \
+    useradd --no-log-init --uid "$APP_UID" --gid "$APP_GID" --create-home --shell /bin/bash django && \
+    install -d -o "$APP_UID" -g "$APP_GID" -m 0755 /app/staticfiles
+COPY --chown=${APP_UID}:${APP_GID} docker/resources/02-django/include/bashrc /home/django/.bashrc
 
 USER ${APP_UID}:${APP_GID}
 ENTRYPOINT ["entrypoint.sh"]
