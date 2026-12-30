@@ -1,7 +1,11 @@
 # Django full-stack
 
-Use [local Docker](#local-docker) to run the CRUD with the production settings.
-For Django's development server, follow the steps below.
+Both modes use the same local address. Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/)
+in either mode. Django serves HTTP in development. [Local Docker](#local-docker)
+redirects the request to [https://127.0.0.1:8000/](https://127.0.0.1:8000/).
+
+Run one mode at a time. Stop the development server with Ctrl+C before
+running `make bake`. Run `make wipe` before switching back to development.
 
 
 ## First-time setup
@@ -33,8 +37,6 @@ python manage.py makemigrations   # el resto de tus apps (company, etc.)
 python manage.py migrate
 ```
 
-Open http://127.0.0.1:8000/
-
 ## Local Docker
 
 Use Docker Engine 25 or later with Compose supporting `start_interval` and `start --wait`,
@@ -43,14 +45,15 @@ Make and OpenSSL 3 or later. Run these commands from `01-Django-full-stack/`.
 | Command | Action |
 | --- | --- |
 | `make bake` | Initialize the local environment, build both images, start the containers and wait for them to be healthy |
-| `make snap` | Save a snapshot of the shared SQLite database in `vol-02-var-backups/` |
+| `make snap` | Save a snapshot of the shared SQLite database in the local `vol-x-02-django-snaps/` directory |
 | `make wipe` | Remove this project's containers, service images, network and generated static files volume |
 
 `make wipe` keeps `mysite/db.sqlite3`, the source code, `.env`, certificates,
 snapshots, base images and the shared Docker build cache.
 
-Open [https://localhost:8443](https://localhost:8443). HTTP on port 8080
-redirects to HTTPS. Both ports bind to the local machine only. Sign in with
+Nginx binds only to `127.0.0.1:8000`. It redirects plain HTTP to HTTPS
+on the same port with a temporary 307 redirect so you can switch back
+to HTTP in development. Sign in with
 an existing account or run `docker compose exec my-02-django python manage.py createsuperuser`
 for a new administrator.
 
@@ -68,10 +71,13 @@ The browser may warn about the local issuer. No system trust settings are
 changed. Verify HTTPS for this request using the generated CA certificate.
 
 ```bash
-curl --cacert docker/resources/01-nginx/include/certs/ca.crt https://localhost:8443/ -I
+curl --cacert docker/resources/01-nginx/include/certs/ca.crt https://127.0.0.1:8000/ -I
 ```
 
-The certificates expire after 365 days. For a new set, move the local
+The certificate covers both `127.0.0.1` and `localhost` and expires after
+365 days. For older installations, include `127.0.0.1` in `DJANGO_ALLOWED_HOSTS`
+in `.env` and replace certificates issued for `localhost` alone.
+For a new set, move the local
 `certs/` directory to a private location outside the repository and run
 `make bake` again. Never share `.env`, `localhost.key` or an export of the
 running Nginx container.
@@ -102,15 +108,14 @@ database. The application, configuration, templates, static sources and
 
 Run `make bake` as the owner of the checkout. The image runs Django with
 that user's numeric UID and GID so it can write to the mounted directory.
-Run one server at a time to avoid competing writes. You may need to sign
-in again when switching settings because the secret keys differ.
+Development and Docker use separate session and CSRF cookies. Sign in
+separately in each mode.
 
 To check the running deployment, run
 `docker compose exec my-02-django python manage.py check --deploy`.
-Django 6.1 can report
-`mail.W001` because this CRUD sends no mail and `security.W004` because the
-local configuration disables HSTS to avoid affecting other localhost sites.
-HTTPS redirects and secure cookies remain enabled.
+The local Docker configuration disables HSTS so that HTTP remains available
+when switching back to development. Django may report `security.W004`.
+HTTPS redirects and secure cookies remain enabled in Docker.
 
 Run `make snap` while `02-django` is running. The container takes a snapshot
 of `/app/mysite/db.sqlite3` and checks its integrity before saving it to the

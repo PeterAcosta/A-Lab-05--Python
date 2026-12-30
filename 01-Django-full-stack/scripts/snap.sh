@@ -8,7 +8,7 @@ if [ -z "$container" ]; then
     exit 1
 fi
 
-directory=vol-02-var-backups
+directory=vol-x-02-django-snaps
 snapshot="$directory/$(date +%Y-%m-%d--%H:%M:%S)--django-crud.sqlite3"
 mkdir -p "$directory"
 temp=$(mktemp "$directory/.snap-XXXXXX.part")

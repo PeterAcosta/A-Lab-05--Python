@@ -18,9 +18,9 @@ if [ ! -e "$certs/localhost.key" ] && [ ! -e "$certs/localhost.crt" ] && [ ! -e 
         -addext "keyUsage=critical,keyCertSign,cRLSign" -keyout "$temp/ca.key" -out "$certs/ca.crt"
     openssl req -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -noenc -days 365 \
         -CA "$certs/ca.crt" -CAkey "$temp/ca.key" -subj "/CN=localhost" \
-        -addext "subjectAltName=DNS:localhost" -addext "basicConstraints=critical,CA:FALSE" \
+        -addext "subjectAltName=DNS:localhost,IP:127.0.0.1" -addext "basicConstraints=critical,CA:FALSE" \
         -addext "extendedKeyUsage=serverAuth" -addext "keyUsage=critical,digitalSignature" \
         -keyout "$certs/localhost.key" -out "$certs/localhost.crt"
 fi
-openssl verify -CAfile "$certs/ca.crt" -purpose sslserver -verify_hostname localhost "$certs/localhost.crt"
+openssl verify -CAfile "$certs/ca.crt" -purpose sslserver -verify_hostname localhost -verify_ip 127.0.0.1 "$certs/localhost.crt"
 test -s "$certs/localhost.key"

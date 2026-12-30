@@ -21,13 +21,12 @@ services:
       my-02-django:
         condition: service_healthy
     ports:
-      - "127.0.0.1:8080:80"
-      - "127.0.0.1:8443:443"
+      - "127.0.0.1:8000:443"
     volumes:
       - ./vol-x-01-nginx-conf.d:/etc/nginx/conf.d:ro
       - 02-vol-django-static:/var/www/01--crud/static:ro
     healthcheck:
-      test: ["CMD", "curl", "-fsS", "--cacert", "/etc/nginx/certs/ca.crt", "-o", "/dev/null", "https://localhost/"]
+      test: ["CMD", "curl", "-fsS", "--cacert", "/etc/nginx/certs/ca.crt", "-o", "/dev/null", "https://127.0.0.1/"]
       interval: 30s
       start_period: 15s
       start_interval: 2s

@@ -23,4 +23,4 @@ db.sqlite3-*
 /data/
 /staticfiles/
 /docker/resources/01-nginx/include/certs/
-/vol-02-var-backups/
+/vol-x-02-django-snaps/
