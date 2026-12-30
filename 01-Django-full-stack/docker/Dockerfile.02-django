@@ -12,6 +12,12 @@ ENV PYTHON_IMAGE=${PYTHON_IMAGE} \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
 
+# On slim images, mc needs libcom_err.so.2 through libext2fs.
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends mc libcom-err2 && \
+    TERM=xterm mc --version >/dev/null && \
+    rm -rf /var/lib/apt/lists/*
+
 WORKDIR /app/mysite
 COPY --from=builder /app/.venv /app/.venv
 COPY mysite/ ./

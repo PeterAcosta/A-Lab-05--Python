@@ -3,7 +3,7 @@ FROM ${NGINX_IMAGE}
 ARG NGINX_IMAGE
 ENV NGINX_IMAGE=${NGINX_IMAGE}
 
-RUN apk add --no-cache bash && \
+RUN apk add --no-cache bash mc && \
     sed -i '/^root:/s|:[^:]*$|:/bin/bash|' /etc/passwd
 
 COPY docker/resources/01-nginx/include/bashrc /root/.bashrc
