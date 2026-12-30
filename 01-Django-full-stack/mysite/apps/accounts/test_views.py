@@ -10,7 +10,7 @@ from django.urls import reverse
 from django.utils.html import escape
 
 
-@override_settings(PASSWORD_HASHERS=['django.contrib.auth.hashers.MD5PasswordHasher'])
+@override_settings(ALLOW_REGISTRATION=True, PASSWORD_HASHERS=['django.contrib.auth.hashers.MD5PasswordHasher'])
 class SignUpTests(TestCase):
     """Check public registration separately from the privileged user creation form."""
 
@@ -32,6 +32,31 @@ class SignUpTests(TestCase):
             self.assertContains(page, f'name="{name}"')
         for name in ('role', 'is_staff', 'is_superuser', 'user_permissions', 'groups'):
             self.assertNotContains(page, f'name="{name}"')
+
+    @override_settings(ALLOW_REGISTRATION=False)
+    def test_closed_registration_hides_links_and_rejects_direct_requests(self):
+        home = self.client.get(reverse('home'))
+        self.assertNotContains(home, self.signup)
+        self.assertContains(home, f'href="{reverse("accounts:login")}"')
+        login = self.client.get(self.directory, follow=True)
+        self.assertNotContains(login, self.signup)
+        self.assertContains(login, f'name="next" value="{self.directory}"')
+        self.assertEqual(self.client.get(self.signup).status_code, 404)
+        self.assertEqual(self.client.post(self.signup, self.data).status_code, 404)
+        self.assertFalse(get_user_model().objects.exists())
+        self.assertNotIn(SESSION_KEY, self.client.session)
+
+    @override_settings(ALLOW_REGISTRATION=False)
+    def test_closed_registration_keeps_sign_in_and_internal_creation(self):
+        credentials = {'username': 'manager', 'password': token_urlsafe(24)}
+        get_user_model().objects.create_superuser(**credentials)
+        create = reverse('users:user_create')
+        login = self.client.post(reverse('accounts:login'), {**credentials, 'next': create})
+        self.assertRedirects(login, create)
+        self.assertContains(self.client.get(reverse('home')), f'href="{create}"')
+        self.assertEqual(self.client.get(self.signup).status_code, 404)
+        self.assertRedirects(self.client.post(create, self.data), self.directory)
+        self.assertTrue(get_user_model().objects.filter(username=self.data['username']).exists())
 
     def test_signup_highlights_home_unless_a_section_was_requested(self):
         sections = [self.directory]

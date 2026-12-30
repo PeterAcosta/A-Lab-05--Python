@@ -5,6 +5,7 @@ from datetime import timedelta
 from functools import cached_property
 from urllib.parse import urlencode
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import logout, update_session_auth_hash
 from django.contrib.auth.forms import PasswordChangeForm
@@ -42,7 +43,7 @@ class HomeView(TemplateView):
         counts = User.objects.aggregate(
             **{f'{role}_count': Count('pk', filter=condition) for role, condition in ROLE_FILTERS.items()}
         )
-        return {**context, **counts}
+        return {**context, **counts, 'allow_registration': settings.ALLOW_REGISTRATION}
 
 
 class DirectoryNavigationMixin:

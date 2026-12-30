@@ -6,6 +6,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.views import LoginView, RedirectURLMixin
+from django.http import Http404
 from django.shortcuts import redirect
 from django.urls import Resolver404, resolve, reverse
 from django.utils.decorators import method_decorator
@@ -30,8 +31,9 @@ class AccountNavigationMixin:
         if self.redirect_field_name not in context:
             context[self.redirect_field_name] = self.get_redirect_url()
         requested = context[self.redirect_field_name]
-        query = {self.redirect_field_name: requested} if requested else None
-        context['alternate_url'] = reverse(self.alternate_view, query=query)
+        if settings.ALLOW_REGISTRATION:
+            query = {self.redirect_field_name: requested} if requested else None
+            context['alternate_url'] = reverse(self.alternate_view, query=query)
         if not requested and 'active_section' in context:
             return context
         destination = requested or self.get_default_redirect_url()
@@ -63,6 +65,8 @@ class SignUpView(AccountNavigationMixin, RedirectURLMixin, FormView):
     alternate_view = 'accounts:login'
 
     def dispatch(self, request, *args, **kwargs):
+        if not settings.ALLOW_REGISTRATION:
+            raise Http404
         if request.user.is_authenticated:
             return redirect(self.get_default_redirect_url())
         return super().dispatch(request, *args, **kwargs)

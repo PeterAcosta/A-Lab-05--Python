@@ -56,6 +56,7 @@ services:
       DJANGO_SETTINGS_MODULE: config.settings.prod
       DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Run make bake to create .env}
       DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:?Set DJANGO_ALLOWED_HOSTS in .env}
+      DJANGO_ALLOW_REGISTRATION: ${DJANGO_ALLOW_REGISTRATION:-False}
       DJANGO_HSTS_SECONDS: ${DJANGO_HSTS_SECONDS:-31536000}
     volumes:
       # SQLite needs its journal files in the same directory as db.sqlite3.

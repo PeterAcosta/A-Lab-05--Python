@@ -7,7 +7,7 @@ from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 
 from .models import User
-from .permissions import can_change_role, can_change_status, is_last_active_admin
+from .permissions import can_change_role, can_change_status, can_delete_user, is_last_active_admin
 
 
 # Unregister the default UserAdmin.
@@ -46,6 +46,12 @@ class CustomUserAdmin(UserAdmin):
         """Keep staff with change_user from editing privileged accounts here."""
         return super().has_change_permission(request, obj) and (
             obj is None or can_change_status(request.user, obj)
+        )
+
+    def has_delete_permission(self, request, obj=None):
+        """Django checks every selected user before confirming or deleting a batch."""
+        return super().has_delete_permission(request, obj) and (
+            obj is None or can_delete_user(request.user, obj)
         )
 
     def get_readonly_fields(self, request, obj=None):

@@ -17,7 +17,9 @@
             {% include "components/icon.html" with name="log-in" %}
         </button>
     </form>
-    <p class="account-switch">
-        New here? <a href="{{ alternate_url }}">Create an account</a>
-    </p>
+    {% if alternate_url %}
+        <p class="account-switch">
+            New here? <a href="{{ alternate_url }}">Create an account</a>
+        </p>
+    {% endif %}
 {% endblock %}

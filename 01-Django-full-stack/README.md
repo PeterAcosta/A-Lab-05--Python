@@ -167,14 +167,38 @@ with private credentials and review registration and directory visibility.
 
 ## User directory
 
-The public home page at `/` shows role counts. Visitors can choose
-**Create account** on the home page or register at `/accounts/signup/`.
-Registration creates an active Member account and signs the user in.
-Anyone who registers can view the directory, including email addresses.
+The public home page at `/` shows role counts. Public registration is
+enabled by default in development and disabled by default in Docker.
+When enabled, **Create account** registers an active Member and signs
+them in. Anyone who registers can view the directory, including email
+addresses. When disabled, the links disappear and `/accounts/signup/`
+returns 404. Authorized users can still create accounts in the directory.
+
+- For Docker, set `DJANGO_ALLOW_REGISTRATION=True` or `False` in `.env`
+  and run `make bake` to apply the change.
+- The development server reads the shell environment. To disable signup,
+  run `DJANGO_ALLOW_REGISTRATION=False uv run python mysite/manage.py runserver`
+  from the project root.
 
 Existing users can choose **Sign in** or open `/accounts/login/`.
 After registration or sign-in, Django opens the requested page or defaults to `/users/`.
 **Sign out** posts to `/accounts/logout/` and returns to the home page.
+
+### Sign-in limits
+
+The directory and Django admin share a counter per username. Five failed
+sign-ins within 15 minutes pause sign-in for 15 minutes from the fifth
+failure. Blocked requests do not extend the pause. A successful sign-in
+clears previous failures. Django logs failures with a pseudonymous identifier
+and keeps the account active.
+
+The counter uses Django's local memory cache with one Gunicorn worker.
+Restarting the worker clears counters. Use a shared cache before running
+multiple workers or replicas. Nginx also limits POSTs to both login forms
+to an average of 10 per minute per client IP, allowing 10 in a burst.
+Excess requests receive HTTP 429. Use the same limit on any shared proxy.
+
+### Account management
 
 For a new development database, create the first administrator from
 `01-Django-full-stack/` with `uv run python mysite/manage.py createsuperuser`.
@@ -192,9 +216,10 @@ This permanently deletes the account, signs you out and returns you to the home 
 
 Staff can edit member profiles with `users.change_user` and delete member
 accounts with `users.delete_user`. Administrators can edit any profile.
-Staff and administrators cannot delete themselves in the directory.
-The directory also protects the last active administrator with access to
-Django admin. Django admin uses its own deletion rules.
+Staff and administrators cannot delete themselves in the directory or
+Django admin. Both protect the last active administrator with panel access.
+Django admin checks each selected account and rejects the entire bulk
+deletion if any account is protected.
 
 To change your password, use the **Change password** section at the bottom
 of **Edit user**. Enter your current password, then enter and confirm the new password.

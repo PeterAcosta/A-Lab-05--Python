@@ -4,6 +4,8 @@ from django.contrib.auth.forms import AuthenticationForm
 
 from apps.users.forms import CustomUserCreationForm
 
+from .login_limits import LoginLimitMixin
+
 
 class SignUpForm(CustomUserCreationForm):
     """Use the directory's member creation rules and support browser autofill."""
@@ -18,7 +20,7 @@ class SignUpForm(CustomUserCreationForm):
         self.fields['password2'].help_text = ''
 
 
-class SignInForm(AuthenticationForm):
+class SignInForm(LoginLimitMixin, AuthenticationForm):
     """Keep Django's credential checks and give one message for failed sign-ins."""
 
     error_messages = dict.fromkeys(

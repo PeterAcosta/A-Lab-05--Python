@@ -7,6 +7,7 @@ from .base import *  # pylint: disable=W0614,W0401
 DEBUG = False
 SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
 ALLOWED_HOSTS = [host.strip() for host in os.environ["DJANGO_ALLOWED_HOSTS"].split(",") if host.strip()]
+ALLOW_REGISTRATION = os.environ.get('DJANGO_ALLOW_REGISTRATION', 'false').strip().lower() in ('true', '1', 'yes', 'on')
 
 SECURE_SSL_REDIRECT = True
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
