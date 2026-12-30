@@ -7,8 +7,8 @@ NGINX_CERTS := docker/resources/01-nginx/include/certs
 
 bake:
 	@sh scripts/init.sh "$(NGINX_CERTS)"
-	@test ! -L ./vol-x-02-app-staticfiles
-	install -d -m 0755 ./vol-x-02-app-staticfiles
+	@test ! -L ./vol-02-app-staticfiles
+	install -d -m 0755 ./vol-02-app-staticfiles
 	docker compose create --build --force-recreate
 	docker compose cp "$(NGINX_CERTS)" my-01-nginx:/etc/nginx/
 	docker compose start --wait
@@ -20,6 +20,6 @@ snap:
 wipe:
 	@DJANGO_SECRET_KEY=unused DJANGO_ALLOWED_HOSTS=localhost \
 		docker compose down --rmi all --remove-orphans
-	@if [ -d ./vol-x-02-app-staticfiles ]; then \
-		find ./vol-x-02-app-staticfiles -xdev -mindepth 1 -delete; \
+	@if [ -d ./vol-02-app-staticfiles ]; then \
+		find ./vol-02-app-staticfiles -xdev -mindepth 1 -delete; \
 	fi

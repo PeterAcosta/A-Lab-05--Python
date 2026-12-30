@@ -45,8 +45,8 @@ Make and OpenSSL 3 or later. Run these commands from `01-Django-full-stack/`.
 | Command | Action |
 | --- | --- |
 | `make bake` | Initialize the local environment, build both images, start the containers and wait for them to be healthy |
-| `make snap` | Save a snapshot of the shared SQLite database in the local `vol-x-02-django-snaps/` directory |
-| `make wipe` | Remove this project's containers, service images and network, then empty `vol-x-02-app-staticfiles/` |
+| `make snap` | Save a snapshot of the shared SQLite database in the local `vol-02-django-snaps/` directory |
+| `make wipe` | Remove this project's containers, service images and network, then empty `vol-02-app-staticfiles/` |
 
 `make wipe` keeps `mysite/db.sqlite3`, the source code, `.env`, certificates,
 snapshots, base images and the shared Docker build cache.
@@ -95,10 +95,10 @@ running Nginx container.
 Use the service names with `docker compose exec`. Run `make wipe` before
 switching to another project that reuses these container and image names.
 
-`make bake` creates `vol-x-02-app-staticfiles/` on the host. Django mounts
+`make bake` creates `vol-02-app-staticfiles/` on the host. Django mounts
 it at `/app/staticfiles` and runs `collectstatic` on startup. Nginx mounts
 the same directory read-only at `/var/www/01--crud/static` and serves it
-under `/static/`. It also mounts the [site configuration](vol-x-01-nginx-conf.d/)
+under `/static/`. It also mounts the [site configuration](vol-01-nginx-conf.d/)
 read-only. Edit the original files in `mysite/static/` or each app's
 `static/` directory. The shared directory contains only generated copies.
 
@@ -137,14 +137,14 @@ and review database changes before committing or pulling.
    (for example, generate one with `openssl rand -hex 48`). Set
    `DJANGO_ALLOWED_HOSTS` to the actual hostnames, separated by commas.
    Leave out the local `DJANGO_HSTS_SECONDS=0` override once HTTPS is permanent.
-2. Run `install -d -m 0755 ./vol-x-02-app-staticfiles` as the checkout owner.
+2. Run `install -d -m 0755 ./vol-02-app-staticfiles` as the checkout owner.
    Start Django alone with `docker compose up --build --wait my-02-django`.
    It publishes no host port.
 3. Attach the shared proxy to `01-net-django` as an external Docker
    network. Bind-mount the absolute path to this project's
-   `vol-x-02-app-staticfiles/` directory read-only at
+   `vol-02-app-staticfiles/` directory read-only at
    `/var/www/01--crud/static`. Keep `mysite/` private.
-4. Use [01--crud.conf](vol-x-01-nginx-conf.d/01--crud.conf) as a reference
+4. Use [01--crud.conf](vol-01-nginx-conf.d/01--crud.conf) as a reference
    for the upstream `crud-django:8000` and `/static/`. Use the public domain,
    HTTPS port and real certificate on that proxy. Include the
    [proxy headers](docker/resources/01-nginx/include/proxy-django.conf)

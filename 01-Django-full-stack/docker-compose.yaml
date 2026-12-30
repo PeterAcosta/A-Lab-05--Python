@@ -23,9 +23,9 @@ services:
     ports:
       - "127.0.0.1:8000:443"
     volumes:
-      - ./vol-x-01-nginx-conf.d:/etc/nginx/conf.d:ro
+      - ./vol-01-nginx-conf.d:/etc/nginx/conf.d:ro
       - type: bind
-        source: ./vol-x-02-app-staticfiles
+        source: ./vol-02-app-staticfiles
         target: /var/www/01--crud/static
         read_only: true
         bind:
@@ -69,7 +69,7 @@ services:
       - ./mysite/static:/app/mysite/static:ro
       - ./mysite/templates:/app/mysite/templates:ro
       - type: bind
-        source: ./vol-x-02-app-staticfiles
+        source: ./vol-02-app-staticfiles
         target: /app/staticfiles
         bind:
           create_host_path: false
